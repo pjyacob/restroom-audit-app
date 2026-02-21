@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Restroom Audit App{% endblock %}</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'walmart-blue': {
+                            10: '#e5f0ff',
+                            50: '#cce0ff',
+                            100: '#0053e2',
+                            110: '#004ac9',
+                            130: '#003999',
+                            160: '#001f52',
+                        },
+                        'spark': {
+                            10: '#fff8e5',
+                            50: '#ffecb3',
+                            100: '#ffc220',
+                            140: '#995213',
+                        },
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    
+    <style>
+        /* Rating button styles */
+        .rating-btn {
+            transition: all 0.2s ease;
+        }
+        .rating-btn:hover {
+            transform: scale(1.05);
+        }
+        .rating-btn.selected {
+            ring: 2px;
+            ring-offset: 2px;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #0053e2;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="h-full bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-walmart-blue-100 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="/" class="flex items-center space-x-3">
+                        <span class="text-2xl">🧹</span>
+                        <span class="text-white font-bold text-xl">Restroom Audit</span>
+                    </a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="/" class="text-white hover:text-spark-100 px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        Dashboard
+                    </a>
+                    <a href="/audits" class="text-white hover:text-spark-100 px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        History
+                    </a>
+                    <a href="/audit/new" class="bg-spark-100 text-walmart-blue-160 hover:bg-spark-50 px-4 py-2 rounded-md text-sm font-bold transition-colors">
+                        + New Audit
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+        {% block content %}{% endblock %}
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-gray-100 border-t border-gray-200 mt-auto">
+        <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
+            <p class="text-center text-gray-500 text-sm">
+                Restroom Audit App &copy; 2025 | DC 6062 - Perishable Ship
+            </p>
+        </div>
+    </footer>
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Restroom Audit App{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="md:flex md:items-center md:justify-between">
+        <div class="min-w-0 flex-1">
+            <h1 class="text-2xl font-bold leading-7 text-gray-900 sm:truncate sm:text-3xl">
+                📊 Audit Dashboard
+            </h1>
+            <p class="mt-1 text-sm text-gray-500">Restroom cleanliness auditing for DC 6062</p>
+        </div>
+        <div class="mt-4 flex md:ml-4 md:mt-0">
+            <a href="/audit/new" class="inline-flex items-center rounded-md bg-walmart-blue-100 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-walmart-blue-110 transition-colors">
+                <svg class="-ml-0.5 mr-1.5 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                New Audit
+            </a>
+        </div>
+    </div>
+    
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <!-- Total Audits -->
+        <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+            <dt class="truncate text-sm font-medium text-gray-500">Total Audits</dt>
+            <dd class="mt-1 text-3xl font-semibold tracking-tight text-walmart-blue-100">{{ total_audits }}</dd>
+        </div>
+        
+        <!-- This Week -->
+        <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+            <dt class="truncate text-sm font-medium text-gray-500">This Week</dt>
+            <dd class="mt-1 text-3xl font-semibold tracking-tight text-green-600">{{ week_audits }}</dd>
+        </div>
+        
+        <!-- Average Score -->
+        <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+            <dt class="truncate text-sm font-medium text-gray-500">Avg Score</dt>
+            <dd class="mt-1 text-3xl font-semibold tracking-tight {% if avg_score <= 2 %}text-green-600{% elif avg_score <= 3 %}text-yellow-600{% else %}text-red-600{% endif %}">
+                {{ avg_score }}
+                <span class="text-lg font-normal text-gray-400">/ 5</span>
+            </dd>
+        </div>
+    </div>
+    
+    <!-- Rating Scale Legend -->
+    <div class="bg-white rounded-lg shadow p-4">
+        <h3 class="text-sm font-medium text-gray-700 mb-3">Rating Scale</h3>
+        <div class="flex flex-wrap gap-2">
+            {% for rating, info in rating_scale.items() %}
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border
+                {% if info.color == 'green' %}bg-green-100 text-green-800 border-green-200
+                {% elif info.color == 'blue' %}bg-blue-100 text-blue-800 border-blue-200
+                {% elif info.color == 'yellow' %}bg-yellow-100 text-yellow-800 border-yellow-200
+                {% elif info.color == 'orange' %}bg-orange-100 text-orange-800 border-orange-200
+                {% else %}bg-red-100 text-red-800 border-red-200{% endif %}">
+                {{ rating }} - {{ info.label }}
+            </span>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- Recent Audits Table -->
+    <div class="bg-white shadow rounded-lg overflow-hidden">
+        <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+            <h3 class="text-lg font-medium leading-6 text-gray-900">Recent Audits</h3>
+        </div>
+        
+        {% if audits %}
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Auditor</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Area</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Score</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                        <th scope="col" class="relative px-6 py-3"><span class="sr-only">View</span></th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for audit in audits %}
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            {{ audit.audit_date.strftime('%b %d, %Y') }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                            {{ audit.auditor_name }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ audit.warehouse_area or 'N/A' }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            <span class="font-semibold {% if audit.overall_score <= 2 %}text-green-600{% elif audit.overall_score <= 3 %}text-yellow-600{% elif audit.overall_score <= 4 %}text-orange-600{% else %}text-red-600{% endif %}">
+                                {{ "%.1f"|format(audit.overall_score) }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ audit.status_color }}">
+                                {{ audit.overall_status }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <a href="/audit/{{ audit.id }}" class="text-walmart-blue-100 hover:text-walmart-blue-130">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-12">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+            <h3 class="mt-2 text-sm font-medium text-gray-900">No audits yet</h3>
+            <p class="mt-1 text-sm text-gray-500">Get started by creating a new audit.</p>
+            <div class="mt-6">
+                <a href="/audit/new" class="inline-flex items-center rounded-md bg-walmart-blue-100 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-walmart-blue-110">
+                    <svg class="-ml-0.5 mr-1.5 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    New Audit
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    {% if audits %}
+    <div class="text-center">
+        <a href="/audits" class="text-walmart-blue-100 hover:text-walmart-blue-130 text-sm font-medium">
+            View all audits &rarr;
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
